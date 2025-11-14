@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "InAP",
+  "version": "1.0",
+  "description": "Shows a popup when the site opens a modal.",
+  "permissions": ["scripting", "activeTab"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

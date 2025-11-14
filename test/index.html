@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Extension UI Test Harness</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        padding: 20px;
+        background: #f0f0f0;
+      }
+
+      .controls {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .controls h2 {
+        margin-bottom: 15px;
+        color: #333;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s;
+      }
+
+      .btn-primary {
+        background: #007bff;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #0056b3;
+      }
+
+      .btn-danger {
+        background: #dc3545;
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background: #c82333;
+      }
+
+      .btn-secondary {
+        background: #6c757d;
+        color: white;
+      }
+
+      .btn-secondary:hover {
+        background: #545b62;
+      }
+
+      .btn-success {
+        background: #28a745;
+        color: white;
+      }
+
+      .btn-success:hover {
+        background: #218838;
+      }
+
+      .btn-warning {
+        background: #ffc107;
+        color: #000;
+      }
+
+      .btn-warning:hover {
+        background: #e0a800;
+      }
+
+      .btn-small {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+
+      .status {
+        padding: 10px;
+        background: #e7f3ff;
+        border-left: 4px solid #007bff;
+        border-radius: 4px;
+        margin-top: 15px;
+      }
+
+      .zoom-control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 15px;
+      }
+
+      input[type="range"] {
+        flex: 1;
+        max-width: 300px;
+      }
+
+      .theme-toggle {
+        margin-top: 15px;
+      }
+
+      select {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+      }
+
+      /* Simulated Modal */
+      .test-modal {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 500px;
+        max-width: 90vw;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        padding: 30px;
+        z-index: 1000;
+      }
+
+      .test-modal h3 {
+        margin-bottom: 20px;
+        color: #333;
+      }
+
+      .drop-zone {
+        border: 2px dashed #ccc;
+        border-radius: 8px;
+        padding: 40px;
+        text-align: center;
+        min-height: 150px;
+        background: #fafafa;
+        transition: all 0.3s;
+        margin-bottom: 15px;
+      }
+
+      .drop-zone.drag-over {
+        border-color: #007bff;
+        background: #e7f3ff;
+      }
+
+      .drop-zone.has-content {
+        border-style: solid;
+        border-color: #28a745;
+        background: #f0fff4;
+      }
+
+      .dropped-content {
+        text-align: left;
+        padding: 15px;
+        background: white;
+        border-radius: 6px;
+        margin-top: 10px;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+      }
+
+      .drag-indicator {
+        opacity: 0;
+        pointer-events: none;
+        position: fixed;
+        background: rgba(0, 123, 255, 0.1);
+        border: 2px solid #007bff;
+        border-radius: 4px;
+        padding: 8px;
+        z-index: 10000;
+        transition: opacity 0.2s;
+      }
+
+      .drag-indicator.dragging {
+        opacity: 1;
+      }
+
+      .item-actions {
+        display: flex;
+        gap: 5px;
+        margin-top: 8px;
+      }
+
+      .edit-form {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid;
+      }
+
+      .edit-form input,
+      .edit-form textarea {
+        width: 100%;
+        padding: 8px;
+        margin-bottom: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 13px;
+        font-family: inherit;
+      }
+
+      .edit-form textarea {
+        min-height: 80px;
+        resize: vertical;
+      }
+
+      .add-new-form {
+        margin: 10px 0;
+        padding: 15px;
+        border: 2px dashed;
+        border-radius: 6px;
+      }
+
+      .add-new-form input,
+      .add-new-form textarea {
+        width: 100%;
+        padding: 8px;
+        margin-bottom: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 13px;
+        font-family: inherit;
+      }
+
+      .add-new-form textarea {
+        min-height: 80px;
+        resize: vertical;
+      }
+
+      .item-view {
+        pointer-events: none;
+      }
+
+      .item-editing {
+        cursor: default !important;
+      }
+
+      @keyframes highlight {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+          background: rgba(40, 167, 69, 0.2);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="controls">
+      <h2>🧪 Extension UI Test Harness</h2>
+
+      <div class="button-group">
+        <button class="btn-primary" onclick="toggleModal()">
+          Toggle Modal Class
+        </button>
+        <button class="btn-primary" onclick="toggleTestModal()">
+          Toggle Test Modal
+        </button>
+        <button class="btn-danger" onclick="forceRemove()">
+          Force Remove Popup
+        </button>
+        <button class="btn-secondary" onclick="testZoom()">
+          Test Zoom Response
+        </button>
+      </div>
+
+      <div
+        style="
+          margin: 15px 0;
+          padding: 12px;
+          background: #fff3cd;
+          border-left: 4px solid #ffc107;
+          border-radius: 4px;
+        "
+      >
+        <strong>🎯 Try this:</strong> Select and drag this text →
+        <span
+          style="
+            background: #ffe69c;
+            padding: 2px 6px;
+            border-radius: 3px;
+            cursor: move;
+            user-select: text;
+          "
+          >"Why should you be hired for this role?"</span
+        >
+        ← to the popup when it's open! (Click and hold to drag)
+      </div>
+
+      <div class="zoom-control">
+        <label>Simulate Zoom:</label>
+        <input
+          type="range"
+          id="zoomSlider"
+          min="50"
+          max="200"
+          value="100"
+          oninput="simulateZoom(this.value)"
+        />
+        <span id="zoomValue">100%</span>
+      </div>
+
+      <div class="theme-toggle">
+        <label>Theme: </label>
+        <select onchange="switchTheme(this.value)">
+          <option value="auto">Auto (System)</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+
+      <div class="status">
+        <strong>Status:</strong>
+        <span id="status"
+          >Ready to test - Open popup and add/edit items inline!</span
+        ><br />
+        <strong>Modal Class:</strong> <span id="modalStatus">Not Active</span
+        ><br />
+        <strong>Popup Visible:</strong> <span id="popupStatus">No</span>
+      </div>
+    </div>
+
+    <!-- Drag indicator -->
+    <div id="drag-indicator" class="drag-indicator"></div>
+
+    <script>
+      // Your extension code starts here
+      let pagecontent = {
+        cover_letter_frontend: {
+          title: "Cover Letter - Frontend",
+          description:
+            "I am very suitable for this job because.... well I am the best",
+        },
+        cover_letter_backend: {
+          title: "Cover Letter - Backend",
+          description: "Expert in Node.js, Python, and database management",
+        },
+        resume_summary: {
+          title: "Resume Summary",
+          description: "5+ years of experience in full-stack development",
+        },
+      };
+
+      let editingKey = null;
+      let isAddingNew = false;
+      let pendingTitle = "";
+
+      function checkModalClass() {
+        const body = document.body;
+        if (body.classList.contains("modal-open")) {
+          showPopup();
+        } else {
+          removePopup();
+        }
+        updateStatus();
+      }
+
+      function getZoomLevel() {
+        return window.devicePixelRatio || 1;
+      }
+
+      function getInverseWidth(baseWidth = 400) {
+        const zoomLevel = getZoomLevel();
+        return baseWidth / zoomLevel;
+      }
+
+      function isDarkMode() {
+        const themeOverride = localStorage.getItem("themeOverride");
+        if (themeOverride === "light") return false;
+        if (themeOverride === "dark") return true;
+
+        return (
+          window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+        );
+      }
+
+      function getThemeColors() {
+        const dark = isDarkMode();
+        return {
+          background: dark ? "#1e1e1e" : "#ffffff",
+          text: dark ? "#e0e0e0" : "#000000",
+          border: dark ? "#404040" : "#e0e0e0",
+          cardBg: dark ? "#2d2d2d" : "#f5f5f5",
+          cardBorder: dark ? "#404040" : "#d0d0d0",
+          buttonBg: dark ? "#404040" : "#e0e0e0",
+          buttonText: dark ? "#ffffff" : "#000000",
+        };
+      }
+
+      function createModalItem(key, title, description, colors, isEditing) {
+        if (isEditing) {
+          return `
+          <div 
+            data-key="${key}"
+            class="draggable-item item-editing"
+            style="
+              margin: 10px 0; 
+              padding: 12px;
+              background: ${colors.cardBg};
+              border: 2px solid #007bff;
+              border-radius: 6px;
+              cursor: default;
+            ">
+            <div style="font-weight: bold; margin-bottom: 6px; color: ${
+              colors.text
+            };">
+              ✏️ Editing
+            </div>
+            <div class="edit-form" style="border-color: ${colors.border};">
+              <input 
+                type="text" 
+                id="edit-title-${key}" 
+                value="${title.replace(/"/g, "&quot;")}"
+                placeholder="Title"
+                style="background: ${colors.background}; color: ${
+            colors.text
+          };">
+              <textarea 
+                id="edit-description-${key}" 
+                placeholder="Description"
+                style="background: ${colors.background}; color: ${
+            colors.text
+          };">${description
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")}</textarea>
+              <div style="display: flex; gap: 5px;">
+                <button onclick="saveEdit('${key}')" class="btn-success btn-small">
+                  Save
+                </button>
+                <button onclick="cancelEdit()" class="btn-secondary btn-small">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        }
+
+        return `
+        <div 
+          draggable="true"
+          data-key="${key}"
+          data-description="${description.replace(/"/g, "&quot;")}"
+          data-title="${title.replace(/"/g, "&quot;")}"
+          class="draggable-item"
+          style="
+            margin: 10px 0; 
+            padding: 12px;
+            background: ${colors.cardBg};
+            border: 1px solid ${colors.cardBorder};
+            border-radius: 6px;
+            cursor: grab;
+            transition: transform 0.2s;
+          " 
+          onmouseover="if(!this.classList.contains('item-editing')) this.style.transform='scale(1.02)'"
+          onmouseout="this.style.transform='scale(1)'">
+          <div class="item-view">
+            <div style="font-weight: bold; margin-bottom: 6px; color: ${
+              colors.text
+            };">
+              📋 ${title}
+            </div>
+            <div style="font-size: 14px; color: ${colors.text}; opacity: 0.8;">
+              ${description}
+            </div>
+          </div>
+          <div class="item-actions">
+            <button onclick="navigator.clipboard.writeText('${description.replace(
+              /'/g,
+              "\\'"
+            )}'); event.stopPropagation(); showCopyFeedback(this);" 
+              class="btn-secondary btn-small">
+              Copy
+            </button>
+            <button onclick="startEdit('${key}'); event.stopPropagation();" 
+              class="btn-warning btn-small">
+              Edit
+            </button>
+            <button onclick="deleteItem('${key}'); event.stopPropagation();" 
+              class="btn-danger btn-small">
+              Delete
+            </button>
+          </div>
+        </div>
+      `;
+      }
+
+      function createAddNewForm(colors, prefillTitle = "") {
+        return `
+        <div class="add-new-form" style="background: ${
+          colors.cardBg
+        }; border-color: ${colors.border};">
+          <div style="font-weight: bold; margin-bottom: 10px; color: ${
+            colors.text
+          };">
+            ➕ Add New Item
+          </div>
+          <input 
+            type="text" 
+            id="new-key" 
+            placeholder="Key (e.g., cover_letter_python)"
+            style="background: ${colors.background}; color: ${colors.text};">
+          <input 
+            type="text" 
+            id="new-title" 
+            value="${prefillTitle.replace(/"/g, "&quot;")}"
+            placeholder="Title"
+            style="background: ${colors.background}; color: ${colors.text};">
+          <textarea 
+            id="new-description" 
+            placeholder="Description"
+            style="background: ${colors.background}; color: ${
+          colors.text
+        };"></textarea>
+          <div style="display: flex; gap: 5px;">
+            <button onclick="saveNewItem()" class="btn-success btn-small">
+              Add Item
+            </button>
+            <button onclick="cancelAddNew()" class="btn-secondary btn-small">
+              Cancel
+            </button>
+          </div>
+        </div>
+      `;
+      }
+
+      function showPopup() {
+        if (document.getElementById("my-extension-popup")) {
+          updatePopupContent();
+          updatePopupWidth();
+          return;
+        }
+
+        const popup = document.createElement("div");
+        popup.id = "my-extension-popup";
+        const width = getInverseWidth();
+        const colors = getThemeColors();
+
+        popup.innerHTML = `
+        <div id="popup-content" style="
+          position: fixed;
+          top: 20px;
+          right: 20px;
+          width: ${width}px;
+          max-width: 90vw;
+          max-height: 90vh;
+          background: ${colors.background};
+          color: ${colors.text};
+          border-radius: 8px;
+          box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+          padding: 16px;
+          z-index: 9999;
+          font-family: sans-serif;
+          transition: width 0.2s ease;
+          overflow-y: auto;
+        ">
+          <div style="margin-bottom: 10px; padding: 8px; background: rgba(0,123,255,0.1); border-radius: 4px; font-size: 13px;">
+            💡 <strong>Tip:</strong> Drag items to the modal, edit inline, add new items, or drag external text here to create new items
+          </div>
+          <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+            <button id="close-ext-popup" style="
+              padding: 6px 12px;
+              background: ${colors.buttonBg};
+              color: ${colors.buttonText};
+              border: none;
+              border-radius: 4px;
+              cursor: pointer;
+            ">Close</button>
+            <button id="add-new-btn" onclick="toggleAddNew()" style="
+              padding: 6px 12px;
+              background: #28a745;
+              color: white;
+              border: none;
+              border-radius: 4px;
+              cursor: pointer;
+            ">+ Add New</button>
+          </div>
+          <div id="add-new-container"></div>
+          <div id="draggable-items"></div>
+        </div>
+      `;
+        document.body.appendChild(popup);
+
+        document
+          .getElementById("close-ext-popup")
+          .addEventListener("click", removePopup);
+
+        setupPopupDropZone();
+        updatePopupContent();
+        updateStatus();
+      }
+
+      function setupPopupDropZone() {
+        const popupContent = document.getElementById("popup-content");
+        if (!popupContent) return;
+
+        let isDraggingExternal = false;
+
+        popupContent.addEventListener("dragenter", (e) => {
+          e.preventDefault();
+        });
+
+        popupContent.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+
+          // Always allow drop
+          e.dataTransfer.dropEffect = "copy";
+
+          // Check if it's from our internal items
+          const draggedItem = document.querySelector(
+            '.draggable-item[style*="opacity: 0.5"]'
+          );
+          if (!draggedItem) {
+            // External drag
+            isDraggingExternal = true;
+            popupContent.style.background = isDarkMode()
+              ? "#2a2a2a"
+              : "#f0f8ff";
+            popupContent.style.border = "2px dashed #007bff";
+          }
+        });
+
+        popupContent.addEventListener("dragleave", (e) => {
+          // Only reset if leaving the popup entirely
+          if (e.target === popupContent) {
+            const colors = getThemeColors();
+            popupContent.style.background = colors.background;
+            popupContent.style.border = "none";
+            isDraggingExternal = false;
+          }
+        });
+
+        popupContent.addEventListener("drop", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+
+          const colors = getThemeColors();
+          popupContent.style.background = colors.background;
+          popupContent.style.border = "none";
+
+          // Check if it's from our internal items
+          const draggedItem = document.querySelector(
+            '.draggable-item[style*="opacity: 0.5"]'
+          );
+
+          if (!draggedItem || isDraggingExternal) {
+            // External drop
+            const droppedText =
+              e.dataTransfer.getData("text/plain") ||
+              e.dataTransfer.getData("text");
+            if (droppedText && droppedText.trim()) {
+              createItemFromExternalText(droppedText.trim());
+            }
+          }
+
+          isDraggingExternal = false;
+        });
+      }
+
+      function createItemFromExternalText(text) {
+        // Open the add new form with the text pre-filled as title
+        if (editingKey) {
+          alert("Please save or cancel the current edit first");
+          return;
+        }
+
+        isAddingNew = true;
+        pendingTitle = text;
+        updatePopupContent();
+
+        // Auto-generate a suggested key
+        const suggestedKey =
+          "item_" +
+          text
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "_")
+            .replace(/^_+|_+$/g, "")
+            .substring(0, 30);
+
+        setTimeout(() => {
+          const keyInput = document.getElementById("new-key");
+          const descInput = document.getElementById("new-description");
+          if (keyInput) keyInput.value = suggestedKey;
+          if (descInput) {
+            descInput.focus();
+            descInput.placeholder = "Add your answer/description here...";
+          }
+        }, 100);
+
+        document.getElementById(
+          "status"
+        ).textContent = `📝 Ready to add: "${text.substring(0, 50)}${
+          text.length > 50 ? "..." : ""
+        }"`;
+      }
+
+      function updatePopupContent() {
+        const itemsContainer = document.getElementById("draggable-items");
+        const addNewContainer = document.getElementById("add-new-container");
+        if (!itemsContainer) return;
+
+        const colors = getThemeColors();
+
+        // Update add new form
+        if (addNewContainer) {
+          addNewContainer.innerHTML = isAddingNew
+            ? createAddNewForm(colors, pendingTitle)
+            : "";
+        }
+
+        // Update items
+        const itemsHTML = Object.entries(pagecontent)
+          .map(([key, value]) =>
+            createModalItem(
+              key,
+              value.title,
+              value.description,
+              colors,
+              editingKey === key
+            )
+          )
+          .join("");
+
+        itemsContainer.innerHTML = itemsHTML;
+
+        if (!isAddingNew && !editingKey) {
+          setupDragListeners();
+        }
+      }
+
+      function toggleAddNew() {
+        if (editingKey) {
+          alert("Please save or cancel the current edit first");
+          return;
+        }
+        isAddingNew = !isAddingNew;
+        pendingTitle = "";
+        updatePopupContent();
+        if (isAddingNew) {
+          setTimeout(() => document.getElementById("new-key")?.focus(), 100);
+        }
+      }
+
+      function cancelAddNew() {
+        isAddingNew = false;
+        pendingTitle = "";
+        updatePopupContent();
+      }
+
+      function saveNewItem() {
+        const key = document.getElementById("new-key").value.trim();
+        const title = document.getElementById("new-title").value.trim();
+        const description = document
+          .getElementById("new-description")
+          .value.trim();
+
+        if (!key || !title || !description) {
+          alert("Please fill in all fields");
+          return;
+        }
+
+        if (pagecontent[key]) {
+          alert("This key already exists. Please use a different key.");
+          return;
+        }
+
+        pagecontent[key] = { title, description };
+        isAddingNew = false;
+        pendingTitle = "";
+        updatePopupContent();
+        document.getElementById("status").textContent = `✓ Added: ${title}`;
+      }
+
+      function startEdit(key) {
+        if (isAddingNew) {
+          alert("Please save or cancel the new item first");
+          return;
+        }
+        if (editingKey) {
+          alert("Please save or cancel the current edit first");
+          return;
+        }
+        editingKey = key;
+        updatePopupContent();
+        setTimeout(
+          () => document.getElementById(`edit-title-${key}`)?.focus(),
+          100
+        );
+      }
+
+      function cancelEdit() {
+        editingKey = null;
+        updatePopupContent();
+      }
+
+      function saveEdit(key) {
+        const title = document.getElementById(`edit-title-${key}`).value.trim();
+        const description = document
+          .getElementById(`edit-description-${key}`)
+          .value.trim();
+
+        if (!title || !description) {
+          alert("Please fill in all fields");
+          return;
+        }
+
+        pagecontent[key] = { title, description };
+        editingKey = null;
+        updatePopupContent();
+        document.getElementById("status").textContent = `✓ Updated: ${title}`;
+      }
+
+      function deleteItem(key) {
+        const item = pagecontent[key];
+        if (!item) return;
+
+        if (confirm(`Are you sure you want to delete "${item.title}"?`)) {
+          delete pagecontent[key];
+          updatePopupContent();
+          document.getElementById(
+            "status"
+          ).textContent = `✓ Deleted: ${item.title}`;
+        }
+      }
+
+      function setupDragListeners() {
+        const items = document.querySelectorAll(
+          ".draggable-item:not(.item-editing)"
+        );
+        const dragIndicator = document.getElementById("drag-indicator");
+
+        items.forEach((item) => {
+          item.addEventListener("dragstart", (e) => {
+            const description = e.target.getAttribute("data-description");
+            const title = e.target.getAttribute("data-title");
+
+            e.dataTransfer.setData("text/plain", description);
+            e.dataTransfer.setData("text/title", title);
+            e.dataTransfer.effectAllowed = "copy";
+
+            dragIndicator.textContent = `📋 ${title}`;
+            dragIndicator.classList.add("dragging");
+
+            e.target.style.opacity = "0.5";
+            e.target.style.cursor = "grabbing";
+          });
+
+          item.addEventListener("dragend", (e) => {
+            e.target.style.opacity = "1";
+            e.target.style.cursor = "grab";
+            dragIndicator.classList.remove("dragging");
+          });
+        });
+
+        document.addEventListener("dragover", (e) => {
+          if (dragIndicator.classList.contains("dragging")) {
+            dragIndicator.style.left = e.clientX + 10 + "px";
+            dragIndicator.style.top = e.clientY + 10 + "px";
+          }
+        });
+      }
+
+      function updatePopupWidth() {
+        const popupContent = document.getElementById("popup-content");
+        if (popupContent) {
+          const width = getInverseWidth();
+          popupContent.style.width = `${width}px`;
+        }
+      }
+
+      function removePopup() {
+        const popup = document.getElementById("my-extension-popup");
+        if (popup) popup.remove();
+        editingKey = null;
+        isAddingNew = false;
+        pendingTitle = "";
+        updateStatus();
+      }
+
+      window.addEventListener("resize", () => {
+        if (document.getElementById("my-extension-popup")) {
+          updatePopupWidth();
+        }
+      });
+
+      window
+        .matchMedia("(prefers-color-scheme: dark)")
+        .addEventListener("change", () => {
+          if (
+            document.getElementById("my-extension-popup") &&
+            !localStorage.getItem("themeOverride")
+          ) {
+            removePopup();
+            showPopup();
+          }
+        });
+
+      const observer = new MutationObserver(checkModalClass);
+      observer.observe(document.body, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+
+      // Test harness functions
+      function toggleModal() {
+        document.body.classList.toggle("modal-open");
+        document.getElementById("status").textContent = "Toggled modal class";
+      }
+
+      function forceRemove() {
+        removePopup();
+        document.getElementById("status").textContent = "Forced popup removal";
+      }
+
+      function testZoom() {
+        const zooms = [1, 1.25, 1.5, 0.75];
+        let i = 0;
+        const interval = setInterval(() => {
+          if (i >= zooms.length) {
+            clearInterval(interval);
+            window.devicePixelRatio = 1;
+            updatePopupWidth();
+            document.getElementById("status").textContent =
+              "Zoom test completed";
+            return;
+          }
+          window.devicePixelRatio = zooms[i];
+          updatePopupWidth();
+          document.getElementById("status").textContent = `Testing zoom: ${
+            zooms[i] * 100
+          }%`;
+          i++;
+        }, 1000);
+      }
+
+      function simulateZoom(value) {
+        window.devicePixelRatio = value / 100;
+        updatePopupWidth();
+        document.getElementById("zoomValue").textContent = value + "%";
+        document.getElementById("status").textContent = `Zoom set to ${value}%`;
+      }
+
+      function switchTheme(theme) {
+        if (theme === "auto") {
+          localStorage.removeItem("themeOverride");
+        } else {
+          localStorage.setItem("themeOverride", theme);
+        }
+
+        if (document.getElementById("my-extension-popup")) {
+          removePopup();
+          showPopup();
+        }
+        document.getElementById(
+          "status"
+        ).textContent = `Theme switched to ${theme}`;
+      }
+
+      function updateStatus() {
+        document.getElementById("modalStatus").textContent =
+          document.body.classList.contains("modal-open")
+            ? "Active"
+            : "Not Active";
+        document.getElementById("popupStatus").textContent =
+          document.getElementById("my-extension-popup") ? "Yes" : "No";
+      }
+
+      function showCopyFeedback(btn) {
+        const originalText = btn.textContent;
+        btn.textContent = "✓ Copied!";
+        setTimeout(() => {
+          btn.textContent = originalText;
+        }, 1500);
+      }
+
+      // Test Modal functionality
+      function toggleTestModal() {
+        let modal = document.getElementById("test-modal");
+        if (modal) {
+          modal.remove();
+          const backdrop = document.querySelector(".modal-backdrop");
+          if (backdrop) backdrop.remove();
+        } else {
+          createTestModal();
+        }
+      }
+
+      function createTestModal() {
+        const backdrop = document.createElement("div");
+        backdrop.className = "modal-backdrop";
+        backdrop.onclick = toggleTestModal;
+
+        const modal = document.createElement("div");
+        modal.id = "test-modal";
+        modal.className = "test-modal";
+        modal.innerHTML = `
+        <h3>Test Modal (Drop Zone)</h3>
+        <div id="drop-zone" class="drop-zone">
+          <p style="color: #666; font-size: 18px; margin-bottom: 10px;">🎯</p>
+          <p style="color: #666;">Drag and drop items from the popup here</p>
+          <p style="color: #999; font-size: 13px; margin-top: 10px;">This simulates a textarea or input field</p>
+        </div>
+        <button class="btn-secondary" onclick="clearDropZone()" style="margin-right: 10px;">Clear</button>
+        <button class="btn-danger" onclick="toggleTestModal()">Close Modal</button>
+      `;
+
+        document.body.appendChild(backdrop);
+        document.body.appendChild(modal);
+
+        setupDropZone();
+      }
+
+      function setupDropZone() {
+        const dropZone = document.getElementById("drop-zone");
+
+        dropZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "copy";
+          dropZone.classList.add("drag-over");
+        });
+
+        dropZone.addEventListener("dragleave", () => {
+          dropZone.classList.remove("drag-over");
+        });
+
+        dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dropZone.classList.remove("drag-over");
+
+          const description = e.dataTransfer.getData("text/plain");
+          const title = e.dataTransfer.getData("text/title");
+
+          if (description) {
+            dropZone.classList.add("has-content");
+            dropZone.innerHTML = `
+            <p style="color: #28a745; font-size: 16px; margin-bottom: 10px;">✓ Content Dropped!</p>
+            <div class="dropped-content">
+              <strong style="color: #333;">${title || "Content"}:</strong>
+              <p style="margin-top: 8px; color: #555;">${description}</p>
+            </div>
+            <button onclick="navigator.clipboard.writeText('${description.replace(
+              /'/g,
+              "\\'"
+            )}');" 
+              style="
+                margin-top: 10px;
+                padding: 6px 12px;
+                background: #28a745;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+              ">
+              Copy to Clipboard
+            </button>
+          `;
+
+            document.getElementById(
+              "status"
+            ).textContent = `✓ Dropped: ${title}`;
+          }
+        });
+      }
+
+      function clearDropZone() {
+        const dropZone = document.getElementById("drop-zone");
+        dropZone.classList.remove("has-content");
+        dropZone.innerHTML = `
+        <p style="color: #666; font-size: 18px; margin-bottom: 10px;">🎯</p>
+        <p style="color: #666;">Drag and drop items from the popup here</p>
+        <p style="color: #999; font-size: 13px; margin-top: 10px;">This simulates a textarea or input field</p>
+      `;
+        setupDropZone();
+      }
+
+      // Initialize
+      updateStatus();
+    </script>
+  </body>
+</html>
